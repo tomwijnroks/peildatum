@@ -39,7 +39,7 @@ class Kraken(Exchange):
     tradesDF['Time'] = pd.to_datetime(tradesDF['Time'], unit='s')
     tradesDF.set_index('Time',inplace=True)
 
-    ohlcDF = tradesDF.resample('1H')['Price'].agg(["first", "max", "min", "last"])
+    ohlcDF = tradesDF.resample('1h')['Price'].agg(["first", "max", "min", "last"])
 
     high = ohlcDF.get("max").max()
     low = ohlcDF.get("min").min()
@@ -59,6 +59,10 @@ class Kraken(Exchange):
     end_timestamp = int(datetime.fromisoformat(end_date).timestamp())*1000000000
     start_timestamp = int(datetime.fromisoformat(start_date).timestamp())*1000000000
 
+    # When collecting on the day itself, there are no trades after "now" yet, so stop there.
+    # Otherwise the loop below would never reach the end timestamp.
+    end_timestamp = min(end_timestamp, int(datetime.now().timestamp())*1000000000)
+
     trades = list()
 
     # The api returns 1000 trades, call api in a loop in case not all trades are returned in the 1st call.
@@ -69,7 +73,11 @@ class Kraken(Exchange):
       trades.extend(json_response["result"]["XXBTZEUR"])
 
       # Set the new start date to get more trades when end date has not yet been reached.
-      start_timestamp = int(json_response["result"]["last"])
+      last_timestamp = int(json_response["result"]["last"])
+      # Stop when there are no newer trades (e.g. when caught up with the most recent trade).
+      if last_timestamp <= start_timestamp:
+        break
+      start_timestamp = last_timestamp
       counter += 1
       # Getting trade data for Kraken results in multiple API calls.
       # To not hit the API rate limit, a sleep had to be added.
