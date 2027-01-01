@@ -107,7 +107,7 @@
 
 <script>
 (function () {
-  // {year: {median: price, count: number of exchanges, exchanges: {name: price or null}}}, prices in EUR.
+  // {year: {median: price, exchanges: {name: price or null}}}, prices in EUR.
   var prices = {{ calculator_prices | tojson }};
   var EXCHANGES_HASH = "#per-omwisselplatform";
 
@@ -144,8 +144,6 @@
     var yearPrices = prices[year.value];
 
     medianRow.hidden = view !== "median";
-    medianRow.cells[0].textContent = "Middelste koers van " + yearPrices.count +
-      (yearPrices.count === 1 ? " omwisselplatform" : " omwisselplatforms");
     medianRow.cells[1].textContent = value(btc, yearPrices.median);
 
     for (var i = 0; i < exchangeRows.length; i++) {

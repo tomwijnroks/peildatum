@@ -41,7 +41,7 @@ def format_price(value):
 
 def yearly_prices(exchanges, years):
   """Return per year that has at least one known price, newest first:
-  {year: {"exchanges": {exchange: price or None}, "median": price, "count": number of known prices}}.
+  {year: {"exchanges": {exchange: price or None}, "median": price}}.
 
   The median is rounded to cents, so the calculator uses exactly the price shown in the table.
   """
@@ -53,18 +53,16 @@ def yearly_prices(exchanges, years):
       prices[year] = {
         "exchanges": year_prices,
         "median": statistics.median(known).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
-        "count": len(known),
       }
   return prices
 
 
 def calculator_json(prices):
-  """The prices as plain numbers for the calculator script: {year: {"median": x, "count": n, "exchanges": {name: x or None}}}."""
+  """The prices as plain numbers for the calculator script: {year: {"median": x, "exchanges": {name: x or None}}}."""
   to_number = lambda price: None if price is None else float(price)
   return {
     year: {
       "median": to_number(data["median"]),
-      "count": data["count"],
       "exchanges": {name: to_number(price) for name, price in data["exchanges"].items()},
     }
     for year, data in prices.items()
