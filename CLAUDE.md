@@ -49,6 +49,9 @@ Python (version in `.python-version`, virtualenv in `.venv`):
   page. Then it copies `static/` and writes `robots.txt` and `sitemap.txt` from `SITE_URL`.
 - Columns are the exchanges, sorted by YAML file name. Rows are every year found in any file, newest first.
 - A value of `'-'` is shown as `-` with no € sign.
+- Below the table is a BTC → EUR calculator in plain JavaScript (inline in `templates/index.html`, no external
+  libraries). `build.py` embeds the prices as numbers (`calculator_prices()`), per year and exchange, as JSON. The
+  calculator is hidden until its script runs, so it doesn't show without JavaScript.
 - Production runs on a separate server and is deployed by hand. Nothing builds the site automatically.
 
 ## Yearly update convention

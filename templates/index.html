@@ -27,6 +27,76 @@
   </table>
 </div>
 
+{# Shown by the script below, so visitors without JavaScript don't get a calculator that does nothing. #}
+<div id="calculator" class="card bg-light mb-3 small" hidden>
+  <div class="card-body">
+    <h6 class="card-title">Rekenhulp</h6>
+    <p class="card-text">Bereken de waarde van een hoeveelheid bitcoin op 1 januari van een jaar.</p>
+    <form class="form-inline" onsubmit="return false;">
+      <label class="sr-only" for="calculator-amount">Aantal bitcoin</label>
+      <div class="input-group input-group-sm mr-2 mb-2">
+        <input type="text" inputmode="decimal" autocomplete="off" id="calculator-amount" class="form-control" value="1" size="12" aria-describedby="calculator-amount-unit">
+        <div class="input-group-append">
+          <span class="input-group-text" id="calculator-amount-unit">BTC</span>
+        </div>
+      </div>
+      <label class="mr-2 mb-2" for="calculator-year">op 1 januari</label>
+      <select id="calculator-year" class="custom-select custom-select-sm mb-2">
+        {% for year in prices %}
+        <option value="{{ year }}">{{ year }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <table class="table table-sm table-borderless mb-0" aria-live="polite">
+      {% for name in exchanges %}
+      <tr>
+        <td class="pl-0">{{ name | capitalize }}</td>
+        <td class="text-right pr-0" style="white-space: nowrap;" data-exchange="{{ name }}">-</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</div>
+
+<script>
+(function () {
+  // {year: {exchange: price in EUR, or null when unknown}}
+  var prices = {{ prices | tojson }};
+  var calculator = document.getElementById("calculator");
+  var amount = document.getElementById("calculator-amount");
+  var year = document.getElementById("calculator-year");
+  var cells = calculator.querySelectorAll("[data-exchange]");
+  var euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
+
+  // Accept both "0,1" and "0.1". With a comma, dots may only be thousands separators ("1.000,5").
+  function parseAmount(text) {
+    text = text.replace(/\s/g, "");
+    if (/^(\d{1,3}(\.\d{3})+|\d*),\d*$/.test(text)) {
+      text = text.replace(/\./g, "").replace(",", ".");
+    } else if (!/^(\d+\.?\d*|\.\d+)$/.test(text)) {
+      return NaN;
+    }
+    return parseFloat(text);
+  }
+
+  function update() {
+    var btc = parseAmount(amount.value);
+    var valid = !isNaN(btc);
+    amount.classList.toggle("is-invalid", amount.value.trim() !== "" && !valid);
+    var yearPrices = prices[year.value];
+    for (var i = 0; i < cells.length; i++) {
+      var price = yearPrices[cells[i].getAttribute("data-exchange")];
+      cells[i].textContent = valid && price !== null ? euro.format(btc * price) : "-";
+    }
+  }
+
+  amount.addEventListener("input", update);
+  year.addEventListener("change", update);
+  calculator.hidden = false;
+  update();
+})();
+</script>
+
 <p class="text-justify text-muted small">
   <small>In de bovenstaande tabel zijn omwisselplatforms opgenomen waarvan de koersinformatie publiek beschikbaar is. Omwisselplatforms zonder publieke koersinformatie stellen doorgaans een jaarverslag beschikbaar voor hun klanten.</small>
 </p>
