@@ -2,8 +2,10 @@
 
 example: python build.py
 """
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 import shutil
+import statistics
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -25,10 +27,48 @@ def load_exchanges():
   return exchanges
 
 
+def parse_price(value):
+  """Turn a stored Dutch-formatted price ('47.085,00') into a Decimal, or None for '-'."""
+  if value == "-":
+    return None
+  return Decimal(value.replace(".", "").replace(",", "."))
+
+
+def yearly_prices(exchanges, years):
+  """Return per year that has at least one known price, newest first:
+  {year: {"exchanges": {exchange: price or None}, "median": price}}.
+
+  The median is rounded to cents, so the calculator uses exactly the price shown in the table.
+  """
+  prices = {}
+  for year in years:
+    year_prices = {name: parse_price(data.get(year, "-")) for name, data in exchanges.items()}
+    known = [price for price in year_prices.values() if price is not None]
+    if known:
+      prices[year] = {
+        "exchanges": year_prices,
+        "median": statistics.median(known).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
+      }
+  return prices
+
+
+def calculator_json(prices):
+  """The prices as plain numbers for the calculator script: {year: {"median": x, "exchanges": {name: x or None}}}."""
+  to_number = lambda price: None if price is None else float(price)
+  return {
+    year: {
+      "median": to_number(data["median"]),
+      "exchanges": {name: to_number(price) for name, price in data["exchanges"].items()},
+    }
+    for year, data in prices.items()
+  }
+
+
 def main():
   exchanges = load_exchanges()
   # Rows: every year that appears in any exchange file, newest first.
   years = sorted({year for data in exchanges.values() for year in data}, reverse=True)
+  prices = yearly_prices(exchanges, years)
 
   env = Environment(
     loader=FileSystemLoader(ROOT / "templates"),
@@ -44,7 +84,13 @@ def main():
     shutil.rmtree(OUTPUT_DIR)
   shutil.copytree(STATIC_DIR, OUTPUT_DIR)
 
-  html = template.render(title=TITLE, exchanges=exchanges, years=years)
+  html = template.render(
+    title=TITLE,
+    exchanges=exchanges,
+    years=years,
+    prices=prices,
+    calculator_prices=calculator_json(prices),
+  )
   (OUTPUT_DIR / "index.html").write_text(html)
 
   (OUTPUT_DIR / "robots.txt").write_text(f"Sitemap: {SITE_URL}/sitemap.txt\n")

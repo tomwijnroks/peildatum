@@ -47,9 +47,18 @@ Python (version in `.python-version`, virtualenv in `.venv`):
 
 - `build.py` renders `templates/index.html` (which extends `templates/base.html`) into `_site/index.html`, the only
   page. Then it copies `static/` and writes `robots.txt` and `sitemap.txt` from `SITE_URL`.
-- Columns are the exchanges, sorted by YAML file name. Rows are every year found in any file, newest first.
-- A value of `'-'` is shown as `-` with no € sign.
-- Production runs on a separate server and is deployed by hand. Nothing builds the site automatically.
+- The page is a BTC → EUR calculator: an amount and a year give the value at the **median** across exchanges
+  (`yearly_prices()` in `build.py`, computed with `Decimal` and rounded half-up to cents, so it matches the listed
+  prices exactly). The year select starts at the previous tax year (the visitor's current year minus one, from the
+  browser's date), falling back to the newest year if that one is missing.
+- A fold-out in the calculator ("Middelste koers van N omwisselplatforms", `#per-omwisselplatform` in the URL
+  opens it) explains the median and lists the same value per exchange, only for the exchanges with a price that year.
+  Every value is a button that copies the number without the € sign (`copy_button()` macro).
+- Below the calculator, a collapsed table holds every price: columns are the exchanges, sorted by YAML file name,
+  rows are every year found in any file, newest first. A value of `'-'` is shown as `-` with no € sign. It stays in
+  the HTML for crawlers and for checking the numbers.
+- The calculator is plain inline JavaScript with no external libraries; the prices are embedded as JSON
+  (`calculator_json()`). Without JavaScript the calculator stays hidden and only the table is available.
 
 ## Yearly update convention
 
