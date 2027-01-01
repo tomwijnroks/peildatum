@@ -47,21 +47,18 @@ Python (version in `.python-version`, virtualenv in `.venv`):
 
 - `build.py` renders `templates/index.html` (which extends `templates/base.html`) into `_site/index.html`, the only
   page. Then it copies `static/` and writes `robots.txt` and `sitemap.txt` from `SITE_URL`.
-- The page has two views, switched by a toggle at the top: the **median** across exchanges per year (the default)
-  and the **per-exchange** table (`#per-omwisselplatform` in the URL). The median is computed in `build.py`
-  (`yearly_prices()`) with `Decimal` and rounded half-up to cents, so the calculator multiplies by exactly the price
-  shown in the table.
-- Per-exchange table: columns are the exchanges, sorted by YAML file name. Rows are every year found in any file,
-  newest first. A value of `'-'` is shown as `-` with no € sign.
-- Both tables show the newest year plus the `VISIBLE_PAST_YEARS` (`build.py`, 5) years before it, the period the
-  Belastingdienst cares about. Older years start hidden (in the HTML, with a `<noscript>` fallback) behind one shared
-  "Toon eerdere jaren" toggle. The cutoff moves along when a new year is collected. The calculator's year select
-  always lists every year, and starts at the previous tax year (the visitor's current year minus one, from the
+- The page is a BTC → EUR calculator: an amount and a year give the value at the **median** across exchanges
+  (`yearly_prices()` in `build.py`, computed with `Decimal` and rounded half-up to cents, so it matches the listed
+  prices exactly). The year select starts at the previous tax year (the visitor's current year minus one, from the
   browser's date), falling back to the newest year if that one is missing.
-- Below the tables is a BTC → EUR calculator. It follows the current view (in the per-exchange view it also has an
-  exchange select). The toggle and calculator are plain inline JavaScript with no external libraries, and the prices
-  are embedded as JSON (`calculator_json()`). Without JavaScript both tables are shown and the toggle and calculator
-  stay hidden.
+- A fold-out in the calculator ("Middelste koers van N omwisselplatforms", `#per-omwisselplatform` in the URL
+  opens it) explains the median and lists the same value per exchange, only for the exchanges with a price that year.
+  Every value is a button that copies the number without the € sign (`copy_button()` macro).
+- Below the calculator, a collapsed table holds every price: columns are the exchanges, sorted by YAML file name,
+  rows are every year found in any file, newest first. A value of `'-'` is shown as `-` with no € sign. It stays in
+  the HTML for crawlers and for checking the numbers.
+- The calculator is plain inline JavaScript with no external libraries; the prices are embedded as JSON
+  (`calculator_json()`). Without JavaScript the calculator stays hidden and only the table is available.
 
 ## Yearly update convention
 

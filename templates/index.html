@@ -3,21 +3,8 @@
 {% block content %}
 <p class="text-muted">Op deze website staat de waarde van bitcoin op 1 januari van de afgelopen jaren. Voor het vaststellen van de waarde is koersinformatie gebruikt van 1 januari om 00:00 uur (CET).</p>
 
-{# The toggle and the calculator need JavaScript. Without it only the (collapsed) per-exchange table is shown. #}
-
-<div id="view-toggle" class="btn-group btn-group-sm mb-3" role="group" aria-label="Weergave" hidden>
-  <button type="button" class="btn btn-outline-secondary" data-view="median">Middelste koers</button>
-  <button type="button" class="btn btn-outline-secondary" data-view="exchanges">Per omwisselplatform</button>
-</div>
-
-{# Only in the median view; hidden until the script shows that view. #}
-<details class="small mb-3" data-view="median" hidden>
-  <summary class="text-muted" style="cursor: pointer;">Wat is de middelste koers?</summary>
-  <p class="text-muted mt-2 mb-0">De middelste koers is de mediaan van de koersen die bij <a class="text-warning" href="#per-omwisselplatform">per omwisselplatform</a> staan: de middelste waarde, of bij een even aantal het gemiddelde van de twee middelste waarden. Eén afwijkende koers heeft daardoor weinig invloed.</p>
-</details>
-
 <style>
-  /* The median result is a button that copies the price. It looks like the form fields next to it. */
+  /* A price is a button that copies it. It looks like the form fields next to it. */
   .calculator-result { white-space: nowrap; color: #6c757d; }
   .calculator-copy { display: inline-flex; align-items: center; padding: .375rem .75rem; border: 1px solid #ced4da;
     border-radius: .2rem; background: #fff; color: #212529; font-weight: 600; line-height: 1.5; cursor: pointer; }
@@ -33,14 +20,12 @@
   .calculator-copy-status { color: #6c757d; }
   .calculator-result .calculator-copy-status { margin-left: .5rem; }
   td .calculator-copy-status { margin-right: .5rem; }
-  /* "bij" and the exchange select wrap together. No !important, so the hidden attribute still hides them. */
-  .calculator-exchange { display: block; width: 100%; }
-  @media (min-width: 576px) { .calculator-exchange { display: inline-flex; align-items: center; width: auto; } }
-  /* In the median view the calculator is one sentence and one row: centre both in the card. */
+  /* The sentence, the calculation and the fold-out link are centred in the card; the exchange list is not. */
   @media (min-width: 576px) {
-    #calculator.view-median .card-text { text-align: center; }
-    #calculator.view-median form { justify-content: center; }
+    #calculator .card-text, #per-omwisselplatform > summary { text-align: center; }
+    #calculator form { justify-content: center; }
   }
+  #per-omwisselplatform > summary { cursor: pointer; }
 </style>
 
 {# A price that copies itself: the number without the euro sign goes to the clipboard on click. #}
@@ -52,6 +37,7 @@
 </button>
 {%- endmacro %}
 
+{# The calculator needs JavaScript. Without it only the (collapsed) table with all prices is shown. #}
 <div id="calculator" class="card bg-light mb-3" hidden>
   <div class="card-body">
     <p class="card-text">Bereken de waarde van een hoeveelheid bitcoin op 1 januari van een jaar.</p>
@@ -69,67 +55,58 @@
         <option value="{{ year }}">{{ year }}</option>
         {% endfor %}
       </select>
-      {# Only in the median view. #}
-      <span class="calculator-result mb-2" data-view="median">
+      <span class="calculator-result mb-2">
         =
-        <span data-median>{{ copy_button() }}</span>
+        {{ copy_button() }}
         <span class="calculator-copy-status" aria-live="polite"></span>
       </span>
-      {# Only in the per-exchange view. One wrapper, so "bij" wraps to the next line together with its select. #}
-      <span class="calculator-exchange" data-view="exchanges">
-        <label class="mr-2 mb-2" for="calculator-exchange">bij</label>
-        <select id="calculator-exchange" class="custom-select mb-2">
-          <option value="">alle omwisselplatforms</option>
-          {% for name in exchanges %}
-          <option value="{{ name }}">{{ name | capitalize }}</option>
-          {% endfor %}
-        </select>
-      </span>
     </form>
-    <table class="table table-sm table-borderless mb-0" aria-live="polite">
-      {% for name in exchanges %}
-      <tr data-exchange="{{ name }}">
-        <td class="pl-0 align-middle">{{ name | capitalize }}</td>
-        <td class="text-right pr-0 align-middle" style="white-space: nowrap;">
-          <span class="calculator-copy-status" aria-live="polite"></span>
-          {{ copy_button() }}
+    {# The same amount and year per exchange, folded away. #}
+    <details id="per-omwisselplatform" class="mt-2">
+      <summary class="small text-muted">Middelste koers van <span data-exchange-count>-</span></summary>
+      <p class="small text-muted mt-2 mb-2">De waarde hierboven is gebaseerd op de middelste koers (mediaan) van de koersen hieronder: de middelste waarde, of bij een even aantal het gemiddelde van de twee middelste waarden. Eén afwijkende koers heeft daardoor weinig invloed.</p>
+      <table class="table table-sm table-borderless mb-0">
+        {% for name in exchanges %}
+        <tr data-exchange="{{ name }}">
+          <td class="pl-0 align-middle">{{ name | capitalize }}</td>
+          <td class="text-right pr-0 align-middle" style="white-space: nowrap;">
+            <span class="calculator-copy-status" aria-live="polite"></span>
+            {{ copy_button() }}
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+    </details>
+  </div>
+</div>
+
+{# The full table stays in the HTML for anyone (or anything) reading it. #}
+<details class="mb-3">
+  <summary class="small text-muted" style="cursor: pointer;">Toon alle koersen per omwisselplatform</summary>
+  <div class="table-responsive mt-2">
+    <table class="table table-bordered table-sm small mb-0">
+      <thead class="thead-light">
+      <tr>
+        <th></th>
+        {% for name in exchanges %}
+        <th class="text-center">{{ name | capitalize }}</th>
+        {% endfor %}
+      </tr>
+      </thead>
+      {% for year in years %}
+      <tr>
+        <td class="text-center font-weight-bold">{{ year }}</td>
+        {% for name, data in exchanges.items() %}
+        {% set value = data.get(year, "-") %}
+        <td class="text-right" style="white-space: nowrap;">
+          {% if value != "-" %}&euro; {% endif %}{{ value }}
         </td>
+        {% endfor %}
       </tr>
       {% endfor %}
     </table>
   </div>
-</div>
-
-{# Below the calculator in the per-exchange view. The table stays in the HTML for anyone (or anything) reading it. #}
-<section id="per-omwisselplatform" data-view="exchanges">
-  <h6 class="view-heading">Per omwisselplatform</h6>
-  <details class="mb-3">
-    <summary class="small text-muted" style="cursor: pointer;">Toon alle koersen per omwisselplatform</summary>
-    <div class="table-responsive mt-2">
-      <table class="table table-bordered table-sm small mb-0">
-        <thead class="thead-light">
-        <tr>
-          <th></th>
-          {% for name in exchanges %}
-          <th class="text-center">{{ name | capitalize }}</th>
-          {% endfor %}
-        </tr>
-        </thead>
-        {% for year in years %}
-        <tr>
-          <td class="text-center font-weight-bold">{{ year }}</td>
-          {% for name, data in exchanges.items() %}
-          {% set value = data.get(year, "-") %}
-          <td class="text-right" style="white-space: nowrap;">
-            {% if value != "-" %}&euro; {% endif %}{{ value }}
-          </td>
-          {% endfor %}
-        </tr>
-        {% endfor %}
-      </table>
-    </div>
-  </details>
-</section>
+</details>
 
 <script>
 (function () {
@@ -137,19 +114,16 @@
   var prices = {{ calculator_prices | tojson }};
   var EXCHANGES_HASH = "#per-omwisselplatform";
 
-  var toggle = document.getElementById("view-toggle");
-  var buttons = toggle.querySelectorAll("button[data-view]");
-  var viewElements = document.querySelectorAll("section[data-view], details[data-view], #calculator [data-view]");
   var calculator = document.getElementById("calculator");
   var amount = document.getElementById("calculator-amount");
   var year = document.getElementById("calculator-year");
-  var exchange = document.getElementById("calculator-exchange");
-  var medianButton = calculator.querySelector("[data-median] .calculator-copy");
+  var exchangeDetails = document.getElementById("per-omwisselplatform");
+  var medianButton = calculator.querySelector(".calculator-result .calculator-copy");
+  var exchangeCount = calculator.querySelector("[data-exchange-count]");
   var copyButtons = calculator.querySelectorAll(".calculator-copy");
   var plainNumber = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var exchangeRows = calculator.querySelectorAll("tr[data-exchange]");
   var euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
-  var view = "median";
 
   // Accept both "0,1" and "0.1". With a comma, dots may only be thousands separators ("1.000,5").
   function parseAmount(text) {
@@ -178,44 +152,34 @@
 
     setValue(medianButton, btc, yearPrices.median);
 
+    // List only the exchanges the median is based on: the ones with a price for this year.
+    var count = 0;
     for (var i = 0; i < exchangeRows.length; i++) {
       var name = exchangeRows[i].getAttribute("data-exchange");
-      // An empty exchange value means "alle omwisselplatforms": show every row.
-      exchangeRows[i].hidden = view !== "exchanges" || (exchange.value !== "" && exchange.value !== name);
-      setValue(exchangeRows[i].querySelector(".calculator-copy"), btc, yearPrices.exchanges[name]);
+      var price = yearPrices.exchanges[name];
+      exchangeRows[i].hidden = price === null;
+      setValue(exchangeRows[i].querySelector(".calculator-copy"), btc, price);
+      if (price !== null) {
+        count++;
+      }
     }
+    exchangeCount.textContent = count + (count === 1 ? " omwisselplatform" : " omwisselplatforms");
   }
 
-  // Show one of the two views ("median" or "exchanges"). The per-exchange view is linkable through the URL hash.
-  function showView(name, updateHash) {
-    view = name;
-    calculator.classList.toggle("view-median", view === "median");
-    for (var i = 0; i < viewElements.length; i++) {
-      viewElements[i].hidden = viewElements[i].getAttribute("data-view") !== view;
+  // The per-exchange fold-out is linkable: #per-omwisselplatform opens it, and opening or closing it updates the URL.
+  function openFromHash() {
+    if (location.hash === EXCHANGES_HASH) {
+      exchangeDetails.open = true;
     }
-    for (var j = 0; j < buttons.length; j++) {
-      var active = buttons[j].getAttribute("data-view") === view;
-      buttons[j].classList.toggle("active", active);
-      buttons[j].setAttribute("aria-pressed", active ? "true" : "false");
+  }
+  window.addEventListener("hashchange", openFromHash);
+  exchangeDetails.addEventListener("toggle", function () {
+    var hash = exchangeDetails.open ? EXCHANGES_HASH : "";
+    if (location.hash !== hash) {
+      history.replaceState(null, "", hash || location.pathname + location.search);
     }
-    if (updateHash) {
-      history.replaceState(null, "", view === "exchanges" ? EXCHANGES_HASH : location.pathname + location.search);
-    }
-    update();
-  }
-
-  function viewFromHash() {
-    return location.hash === EXCHANGES_HASH ? "exchanges" : "median";
-  }
-
-  for (var i = 0; i < buttons.length; i++) {
-    buttons[i].addEventListener("click", function () {
-      showView(this.getAttribute("data-view"), true);
-    });
-  }
-  window.addEventListener("hashchange", function () {
-    showView(viewFromHash(), false);
   });
+
   // Copied: a green check instead of the copy icon. Failed: a short "Mislukt" next to the price.
   function showCopyResult(button, ok) {
     var status = button.parentNode.querySelector(".calculator-copy-status") ||
@@ -231,6 +195,7 @@
       button.removeAttribute("aria-label");
     }, 1500);
   }
+
   // Older browsers or non-https pages have no clipboard API: copy through a temporary text field instead.
   function copyFallback(text) {
     var field = document.createElement("textarea");
@@ -245,6 +210,7 @@
     document.body.removeChild(field);
     return ok;
   }
+
   function copy() {
     var button = this;
     var text = button.getAttribute("data-copy-text");
@@ -267,13 +233,6 @@
 
   amount.addEventListener("input", update);
   year.addEventListener("change", update);
-  exchange.addEventListener("change", update);
-
-  // The toggle buttons take over from the headings above each table.
-  var headings = document.querySelectorAll(".view-heading");
-  for (var k = 0; k < headings.length; k++) {
-    headings[k].hidden = true;
-  }
 
   // Start at the previous tax year: the tax return for year Y is filed in Y+1 with the price of 1 January Y.
   // Keep the first option (the newest year) if that year is not in the list.
@@ -282,9 +241,9 @@
     year.value = taxYear;
   }
 
-  toggle.hidden = false;
   calculator.hidden = false;
-  showView(viewFromHash(), false);
+  openFromHash();
+  update();
 })();
 </script>
 
