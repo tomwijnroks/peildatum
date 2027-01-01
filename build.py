@@ -12,8 +12,9 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 SITE_URL = "https://peildatum.nl"
 TITLE = "Bitcoin waarde op 1 januari"
-# Years before this one are hidden behind a "Toon eerdere jaren" button (shown without JavaScript).
-FIRST_VISIBLE_YEAR = 2020
+# The tables show the newest year plus this many years before it (the period relevant for the Belastingdienst).
+# Older years are hidden behind a "Toon eerdere jaren" button (and shown without JavaScript).
+VISIBLE_PAST_YEARS = 5
 
 ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data"
@@ -76,6 +77,7 @@ def main():
   # Rows: every year that appears in any exchange file, newest first.
   years = sorted({year for data in exchanges.values() for year in data}, reverse=True)
   prices = yearly_prices(exchanges, years)
+  first_visible_year = years[0] - VISIBLE_PAST_YEARS
 
   env = Environment(
     loader=FileSystemLoader(ROOT / "templates"),
@@ -93,8 +95,8 @@ def main():
 
   html = template.render(
     title=TITLE,
-    first_visible_year=FIRST_VISIBLE_YEAR,
-    older_years=[year for year in years if year < FIRST_VISIBLE_YEAR],
+    first_visible_year=first_visible_year,
+    older_years=[year for year in years if year < first_visible_year],
     exchanges=exchanges,
     years=years,
     prices=prices,

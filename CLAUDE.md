@@ -53,8 +53,10 @@ Python (version in `.python-version`, virtualenv in `.venv`):
   shown in the table.
 - Per-exchange table: columns are the exchanges, sorted by YAML file name. Rows are every year found in any file,
   newest first. A value of `'-'` is shown as `-` with no € sign.
-- Years before `FIRST_VISIBLE_YEAR` (`build.py`, 2020) are hidden in both tables behind one shared "Toon eerdere
-  jaren" toggle. The calculator's year select always lists every year.
+- Both tables show the newest year plus the `VISIBLE_PAST_YEARS` (`build.py`, 5) years before it, the period the
+  Belastingdienst cares about. Older years start hidden (in the HTML, with a `<noscript>` fallback) behind one shared
+  "Toon eerdere jaren" toggle. The cutoff moves along when a new year is collected. The calculator's year select
+  always lists every year.
 - Below the tables is a BTC → EUR calculator. It follows the current view (in the per-exchange view it also has an
   exchange select). The toggle and calculator are plain inline JavaScript with no external libraries, and the prices
   are embedded as JSON (`calculator_json()`). Without JavaScript both tables are shown and the toggle and calculator
