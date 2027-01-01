@@ -59,6 +59,9 @@ Python (version in `.python-version`, virtualenv in `.venv`):
   the HTML for crawlers and for checking the numbers.
 - The calculator is plain inline JavaScript with no external libraries; the prices are embedded as JSON
   (`calculator_json()`). Without JavaScript the calculator stays hidden and only the table is available.
+- Light and dark mode use Bootstrap 5.3's `data-bs-theme`, set by a script in the `<head>` of `base.html` from the
+  visitor's saved choice (the sun/moon toggle, in `localStorage`) or the system setting. Use theme-aware colours
+  (`var(--bs-...)`, `bg-body-tertiary`) or the `--site-*` variables in `base.html`, not fixed colours like `bg-light`.
 
 ## Yearly update convention
 

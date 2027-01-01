@@ -8,14 +8,29 @@
   <meta name="keywords" content="aangifte,belasting,belastingaangifte,belastingdienst,binance,bitcoin,bitstamp,bitvavo,btc,coinbase,cryptovaluta,eur,euro,jaar,januari,koers,kraken,omwisselplatform,peildatum,prijs,waarde">
 
   <link rel='icon' href='favicon.ico' type='image/x-icon'>
+  <script>
+    // Light or dark: the visitor's saved choice, otherwise the system setting. Set before the page is drawn, so dark
+    // mode doesn't flash white first. Bootstrap styles everything under data-bs-theme="dark" in dark colours.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem("theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-bs-theme", theme);
+    })();
+  </script>
   <link rel="stylesheet" href="css/bootstrap.5.3.9.min.css">
   <style>
-    /* Links: a dark amber instead of Bootstrap's yellow, readable on white (contrast 4.9:1). */
-    a.text-warning { color: #9a6700 !important; }
-    a.text-warning:hover, a.text-warning:focus { color: #6e4a00 !important; }
+    /* The site's own colours, for light and dark. */
+    :root, [data-bs-theme="light"] { --site-intro: #495057; --site-ok: #198754; }
+    [data-bs-theme="dark"] { --site-intro: #adb5bd; --site-ok: #75b798; }
     /* Fine print: set apart from the content by space and a thin line. */
-    .site-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #dee2e6; font-size: .75rem; }
+    .site-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--bs-border-color); font-size: .75rem; }
     .site-footer p:last-child { margin-bottom: 0; }
+    /* Links in the fine print: the same grey as the text, marked by Bootstrap's underline. */
+    .site-footer a { color: inherit; }
+    .site-footer a:hover, .site-footer a:focus { color: var(--bs-body-color); }
   </style>
 </head>
 
@@ -23,16 +38,62 @@
   <div class="container h-100 col-md-6 pt-5">
     <div class="align-items-center">
 
-      <h4>{{ title }}</h4>
+      <div class="d-flex align-items-start justify-content-between">
+        <h4>{{ title }}</h4>
+        {# Shows the mode it switches to: a moon in light mode, a sun in dark mode. Needs JavaScript. #}
+        <button type="button" id="theme-toggle" class="btn btn-sm btn-outline-secondary ms-3 lh-1" hidden>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M13.5 9.5A5.5 5.5 0 0 1 6.5 2.5a5.5 5.5 0 1 0 7 7z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3 3l1.1 1.1M11.9 11.9L13 13M3 13l1.1-1.1M11.9 4.1L13 3"/></svg>
+        </button>
+      </div>
 
       {% block content %}{% endblock %}
 
       <footer class="site-footer text-muted mb-5">
         {% block footer %}{% endblock %}
-        <p class="mb-2">Deze website is uitsluitend bedoeld als informatiebron. Er kunnen geen rechten aan de informatie op deze website worden ontleend. De broncode is open source en te vinden op <a class="text-warning" href="https://github.com/tomwijnroks/peildatum">GitHub</a>.</p>
+        <p class="mb-2">Deze website is uitsluitend bedoeld als informatiebron. Er kunnen geen rechten aan de informatie op deze website worden ontleend. De broncode is open source en te vinden op <a href="https://github.com/tomwijnroks/peildatum">GitHub</a>.</p>
       </footer>
 
     </div>
   </div>
+
+  <script>
+  (function () {
+    // The light/dark toggle. A click saves the choice; without one the page keeps following the system setting.
+    var toggle = document.getElementById("theme-toggle");
+    var root = document.documentElement;
+    var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)");
+
+    function savedTheme() {
+      try { return localStorage.getItem("theme"); } catch (e) { return null; }
+    }
+
+    function render() {
+      var dark = root.getAttribute("data-bs-theme") === "dark";
+      var label = dark ? "Lichte modus" : "Donkere modus";
+      toggle.querySelector(".icon-moon").style.display = dark ? "none" : "";
+      toggle.querySelector(".icon-sun").style.display = dark ? "" : "none";
+      toggle.title = label;
+      toggle.setAttribute("aria-label", label);
+    }
+
+    toggle.addEventListener("click", function () {
+      var theme = root.getAttribute("data-bs-theme") === "dark" ? "light" : "dark";
+      root.setAttribute("data-bs-theme", theme);
+      try { localStorage.setItem("theme", theme); } catch (e) {}
+      render();
+    });
+    if (systemDark && systemDark.addEventListener) {
+      systemDark.addEventListener("change", function () {
+        if (savedTheme() !== "light" && savedTheme() !== "dark") {
+          root.setAttribute("data-bs-theme", systemDark.matches ? "dark" : "light");
+          render();
+        }
+      });
+    }
+    toggle.hidden = false;
+    render();
+  })();
+  </script>
 </body>
 </html>

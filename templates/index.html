@@ -1,23 +1,23 @@
 {% extends "base.html" %}
 
 {% block content %}
-<p style="color: #495057;">Deze website toont de waarde van bitcoin op 1 januari van de afgelopen jaren. Voor het vaststellen van de waarde is koersinformatie gebruikt van 1 januari om 00:00 uur (CET).</p>
+<p style="color: var(--site-intro);">Deze website toont de waarde van bitcoin op 1 januari van de afgelopen jaren. Voor het vaststellen van de waarde is koersinformatie gebruikt van 1 januari om 00:00 uur (CET).</p>
 
 <style>
   /* A price is a button that copies it. It looks like the form fields next to it. */
-  .calculator-result { white-space: nowrap; color: #6c757d; }
-  .calculator-copy { display: inline-flex; align-items: center; padding: .375rem .75rem; border: 1px solid #ced4da;
-    border-radius: .2rem; background: #fff; color: #212529; font-weight: 600; line-height: 1.5; cursor: pointer; }
-  .calculator-copy:hover { border-color: #adb5bd; background: #f8f9fa; }
+  .calculator-result { white-space: nowrap; color: var(--bs-secondary-color); }
+  .calculator-copy { display: inline-flex; align-items: center; padding: .375rem .75rem; border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius); background: var(--bs-body-bg); color: var(--bs-body-color); font-weight: 600; line-height: 1.5; cursor: pointer; }
+  .calculator-copy:hover { border-color: var(--bs-secondary-color); background: var(--bs-tertiary-bg); }
   .calculator-copy:disabled { cursor: default; opacity: .65; }
   .calculator-copy:disabled svg { display: none; }
-  .calculator-copy svg { margin-left: .5rem; color: #6c757d; }
-  .calculator-copy .icon-check { display: none; color: #28a745; }
-  .calculator-copy.copied { border-color: #28a745; }
+  .calculator-copy svg { margin-left: .5rem; color: var(--bs-secondary-color); }
+  .calculator-copy .icon-check { display: none; color: var(--site-ok); }
+  .calculator-copy.copied { border-color: var(--site-ok); }
   .calculator-copy.copied .icon-copy { display: none; }
   .calculator-copy.copied .icon-check { display: inline; }
   .calculator-copy-status:empty { display: none; }
-  .calculator-copy-status { color: #6c757d; }
+  .calculator-copy-status { color: var(--bs-secondary-color); }
   .calculator-result .calculator-copy-status { margin-left: .5rem; }
   td .calculator-copy-status { margin-right: .5rem; }
   /* The calculator row: stacked on phones, one row from 576px up (what Bootstrap 4's form-inline did). */
@@ -34,6 +34,8 @@
     #calculator form { justify-content: center; }
   }
   #per-omwisselplatform > summary { cursor: pointer; }
+  /* The header row of the full table, light grey in light mode and dark grey in dark mode. */
+  .prices-head th { --bs-table-bg: var(--bs-tertiary-bg); }
 </style>
 
 {# A price that copies itself: the number without the euro sign goes to the clipboard on click. #}
@@ -46,7 +48,7 @@
 {%- endmacro %}
 
 {# The calculator needs JavaScript. Without it only the (collapsed) table with all prices is shown. #}
-<div id="calculator" class="card bg-light mb-3" hidden>
+<div id="calculator" class="card bg-body-tertiary mb-3" hidden>
   <div class="card-body">
     <p class="card-text">Bereken de waarde van een hoeveelheid bitcoin op 1 januari van een jaar.</p>
     <form class="calculator-form d-flex flex-wrap align-items-center" onsubmit="return false;">
@@ -91,7 +93,7 @@
   <summary class="small text-muted" style="cursor: pointer;">Toon alle koersen per omwisselplatform</summary>
   <div class="table-responsive mt-2">
     <table class="table table-bordered table-sm small mb-0">
-      <thead class="table-light">
+      <thead class="prices-head">
       <tr>
         <th></th>
         {% for name in exchanges %}
