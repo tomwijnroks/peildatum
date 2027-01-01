@@ -16,7 +16,7 @@ class Bitstamp(Exchange):
 
     return params
 
-  def year(self, year):
+  def open(self, year):
     json_response = requests.get(
       self.api_url,
       params = self.params(year)
@@ -25,14 +25,6 @@ class Bitstamp(Exchange):
     if not json_response["data"]["ohlc"]:
       return None
 
-    # The json response is a dict with groups per hour.
-    # Find the min and max for the whole result set by looping over all hours.
-    high = max([hour["high"] for hour in json_response["data"]["ohlc"]])
-    low = min([hour["low"] for hour in json_response["data"]["ohlc"]])
-
-    return {
-      'open': json_response["data"]["ohlc"][0]["open"],
-      'close': json_response["data"]["ohlc"][-1]["close"],
-      'high': high,
-      'low': low,
-    }
+    # Hourly candles for the whole day, oldest first.
+    # The open of the 00:00-01:00 candle is the price at 00:00.
+    return json_response["data"]["ohlc"][0]["open"]

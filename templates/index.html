@@ -17,7 +17,7 @@
     <tr>
       <td class="text-center font-weight-bold">{{ year }}</td>
       {% for name, data in exchanges.items() %}
-      {% set value = data.get(year, {}).get(page.ohlc_type, "-") %}
+      {% set value = data.get(year, "-") %}
       <td class="text-right" style="white-space: nowrap;">
         {% if value != "-" %}&euro; {% endif %}{{ value }}
       </td>
@@ -26,17 +26,6 @@
     {% endfor %}
   </table>
 </div>
-
-{#- Links between the open/high/low/close pages, hidden for now (they were commented out in the Jekyll version too).
-<div class="table-responsive">
-  <ul class="list-inline">
-    {% for p in pages %}
-    <li class="list-inline-item"><a class="text-warning" href="{{ p.file }}">{{ p.ohlc_type | capitalize }}</a></li>
-    {% if not loop.last %}<li class="list-inline-item">|</li>{% endif %}
-    {% endfor %}
-  </ul>
-</div>
-#}
 
 <p class="text-justify text-muted small">
   <small>In de bovenstaande tabel zijn omwisselplatforms opgenomen waarvan de koersinformatie publiek beschikbaar is. Omwisselplatforms zonder publieke koersinformatie stellen doorgaans een jaarverslag beschikbaar voor hun klanten.</small>

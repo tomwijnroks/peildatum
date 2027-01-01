@@ -1,4 +1,4 @@
-"""Build the static site into _site/ from the OHLC data in data/ohlc/.
+"""Build the static site into _site/ from the open prices in data/.
 
 example: python build.py
 """
@@ -12,21 +12,12 @@ SITE_URL = "https://peildatum.nl"
 TITLE = "Bitcoin waarde op 1 januari"
 
 ROOT = Path(__file__).parent
-DATA_DIR = ROOT / "data" / "ohlc"
+DATA_DIR = ROOT / "data"
 STATIC_DIR = ROOT / "static"
 OUTPUT_DIR = ROOT / "_site"
 
-# One page per OHLC value, all rendered from the same template.
-PAGES = [
-  {"file": "index.html", "ohlc_type": "open"},
-  {"file": "high.html", "ohlc_type": "high"},
-  {"file": "low.html", "ohlc_type": "low"},
-  {"file": "close.html", "ohlc_type": "close"},
-]
-
-
 def load_exchanges():
-  """Return {exchange name: {year: {open, high, low, close}}}, sorted by exchange name."""
+  """Return {exchange name: {year: price}}, sorted by exchange name."""
   exchanges = {}
   for path in sorted(DATA_DIR.glob("*.yaml")):
     with path.open() as stream:
@@ -46,26 +37,20 @@ def main():
     trim_blocks=True,
     lstrip_blocks=True,
   )
-  template = env.get_template("ohlc.html")
+  template = env.get_template("index.html")
 
   # Start from a clean output dir with the static files in it.
   if OUTPUT_DIR.exists():
     shutil.rmtree(OUTPUT_DIR)
   shutil.copytree(STATIC_DIR, OUTPUT_DIR)
 
-  for page in PAGES:
-    html = template.render(
-      page={"title": TITLE, **page},
-      pages=PAGES,
-      exchanges=exchanges,
-      years=years,
-    )
-    (OUTPUT_DIR / page["file"]).write_text(html)
+  html = template.render(title=TITLE, exchanges=exchanges, years=years)
+  (OUTPUT_DIR / "index.html").write_text(html)
 
   (OUTPUT_DIR / "robots.txt").write_text(f"Sitemap: {SITE_URL}/sitemap.txt\n")
   (OUTPUT_DIR / "sitemap.txt").write_text(f"{SITE_URL}\n")
 
-  print(f"Built {len(PAGES)} pages ({len(exchanges)} exchanges, {len(years)} years) into {OUTPUT_DIR}")
+  print(f"Built index.html ({len(exchanges)} exchanges, {len(years)} years) into {OUTPUT_DIR}")
 
 
 if __name__ == "__main__":
