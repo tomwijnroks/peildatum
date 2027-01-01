@@ -9,8 +9,8 @@ Source for [peildatum.nl](https://peildatum.nl): a static Dutch-language site sh
 Two separate halves:
 
 1. **Python collector** (`collect.py` + `sources/`) fetches OHLC data from exchange APIs and writes YAML.
-2. **Jekyll site** (`docs/`) renders that YAML into HTML tables. There's no build step between them: the YAML files
-   in `docs/_data/ohlc/` are the interface.
+2. **Site builder** (`build.py` + `templates/`) renders that YAML into static HTML tables with Jinja2. The YAML files
+   in `data/ohlc/` are the only link between the two.
 
 There's no test suite and no linter. `.editorconfig` sets 2-space indents (the Python code follows it too).
 
@@ -23,14 +23,8 @@ Python (version in `.python-version`, virtualenv in `.venv`):
 .venv/bin/python collect.py          # current year + previous year
 .venv/bin/python collect.py 2027     # a single year
 .venv/bin/python collect.py all      # 2012..now (slow, mostly because of Kraken)
-```
-
-Ruby/Jekyll (version in `.ruby-version`):
-
-```
-bundle install
-bundle exec jekyll serve --livereload --source ./docs   # http://127.0.0.1:4000
-bundle exec jekyll build --source ./docs                # writes _site/ for production
+.venv/bin/python build.py            # renders _site/ (deleted and rebuilt each time)
+.venv/bin/python -m http.server --directory _site 4000   # preview at http://127.0.0.1:4000
 ```
 
 ## Collector architecture
@@ -45,18 +39,16 @@ bundle exec jekyll build --source ./docs                # writes _site/ for prod
   and writes back every exchange file. A failed or empty API response keeps the existing value. Its custom YAML
   representer quotes any string that contains digits, so amounts stay strings.
 - To add an exchange: create a subclass in `sources/` and register it in the `exchanges` dict in `collect.py`. The site
-  picks up the new `docs/_data/ohlc/<name>.yaml` without any template change.
+  picks up the new `data/ohlc/<name>.yaml` without any template change.
 
 ## Site architecture
 
-- `docs/index.html`, `high.html`, `low.html` and `close.html` differ only in the `ohlc_type` front matter. They all
-  include `_includes/ohlc_page.html` → `ohlc_table.html`.
-- `_includes/exchanges.jekyll` builds the column list from `site.data.ohlc`, sorted by name.
-  `_includes/years.jekyll` takes the row list (years, newest first) from the keys of the **first** exchange file, so
-  every YAML file must contain the same set of years.
-- A value of `'-'` is shown as empty (no € sign).
-- `docs/` is the site root because GitHub Pages can only build from that folder. Production runs on a separate server
-  with a manual `jekyll build`.
+- `build.py` renders `templates/ohlc.html` (which extends `templates/base.html`) once per page in its `PAGES` list:
+  `index.html` shows open, then `high.html`, `low.html` and `close.html`. Then it copies `static/` and writes
+  `robots.txt` and `sitemap.txt` from `SITE_URL`.
+- Columns are the exchanges, sorted by YAML file name. Rows are every year found in any file, newest first.
+- A value of `'-'` is shown as `-` with no € sign.
+- Production runs on a separate server and is deployed by hand. Nothing builds the site automatically.
 
 ## Yearly update convention
 
