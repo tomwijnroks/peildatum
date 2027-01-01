@@ -25,7 +25,7 @@ Python (version in `.python-version`, virtualenv in `.venv`):
 .venv/bin/python collect.py all      # 2012..now (slow, mostly because of Kraken)
 ```
 
-Ruby/Jekyll (version in `.ruby-version`; the README still says 3.2.6, which is outdated):
+Ruby/Jekyll (version in `.ruby-version`):
 
 ```
 bundle install

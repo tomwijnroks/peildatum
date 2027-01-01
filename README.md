@@ -4,7 +4,7 @@ Files for the Bitcoin [peildatum](https://peildatum.nl) site.
 # Generate (new) data
 Collects data from the exchange API's or uses already existing data if no data came back from the API.
 
-Needs python 3, which can be installed via [pyenv](https://github.com/pyenv/pyenv).
+Needs the python version from `.python-version`, which can be installed via [pyenv](https://github.com/pyenv/pyenv) with `pyenv install`.
 
 - Install dependencies `pip install -r requirements.txt`
 - Collect new data `python collect.py`
@@ -23,9 +23,9 @@ The `docs` dir contains the website source because this is the only allowed subd
 ## Building the page
 To build the page you need ruby. This can be installed with [rbenv](https://github.com/rbenv/rbenv).
 
-Install and prepare a specific ruby version, install the bundler gem to manage dependencies and install the dependencies.
+Install the ruby version from `.ruby-version` (`rbenv install` without arguments reads it), install the bundler gem to manage dependencies and install the dependencies.
 ```
-rbenv install 3.2.6
+rbenv install
 gem install bundler
 bundle install
 ```
