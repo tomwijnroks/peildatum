@@ -12,6 +12,8 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 SITE_URL = "https://peildatum.nl"
 TITLE = "Bitcoin waarde op 1 januari"
+# Years before this one are hidden behind a "Toon eerdere jaren" button (shown without JavaScript).
+FIRST_VISIBLE_YEAR = 2020
 
 ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data"
@@ -91,6 +93,8 @@ def main():
 
   html = template.render(
     title=TITLE,
+    first_visible_year=FIRST_VISIBLE_YEAR,
+    older_years=[year for year in years if year < FIRST_VISIBLE_YEAR],
     exchanges=exchanges,
     years=years,
     prices=prices,

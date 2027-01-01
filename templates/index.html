@@ -18,7 +18,7 @@
 
   {# Only as wide as its contents: two columns don't need the full page width. #}
   <div class="table-responsive">
-    <table class="table table-bordered table-sm small w-auto">
+    <table class="table table-bordered table-sm small w-auto mb-2">
       <thead class="thead-light">
       <tr>
         <th class="px-3"></th>
@@ -26,13 +26,18 @@
       </tr>
       </thead>
       {% for year, data in prices.items() %}
-      <tr>
+      <tr{% if year < first_visible_year %} data-older-year{% endif %}>
         <td class="text-center font-weight-bold px-3">{{ year }}</td>
         <td class="text-right px-3" style="white-space: nowrap;">&euro; {{ format_price(data.median) }}</td>
       </tr>
       {% endfor %}
     </table>
   </div>
+  {% if older_years %}
+  <div class="small mb-3">
+    <button type="button" class="btn btn-link btn-sm small p-0 text-warning" data-older-years-toggle aria-expanded="false" hidden>Toon eerdere jaren ({{ older_years | min }}–{{ older_years | max }})</button>
+  </div>
+  {% endif %}
 </section>
 
 <section id="per-omwisselplatform" data-view="exchanges">
@@ -40,7 +45,7 @@
   <p class="text-justify small">In de onderstaande tabel is per omwisselplatform de waarde vastgesteld.</p>
 
   <div class="table-responsive">
-    <table class="table table-bordered table-sm small">
+    <table class="table table-bordered table-sm small mb-2">
       <thead class="thead-light">
       <tr>
         <th></th>
@@ -50,7 +55,7 @@
       </tr>
       </thead>
       {% for year in years %}
-      <tr>
+      <tr{% if year < first_visible_year %} data-older-year{% endif %}>
         <td class="text-center font-weight-bold">{{ year }}</td>
         {% for name, data in exchanges.items() %}
         {% set value = data.get(year, "-") %}
@@ -62,6 +67,11 @@
       {% endfor %}
     </table>
   </div>
+  {% if older_years %}
+  <div class="small mb-3">
+    <button type="button" class="btn btn-link btn-sm small p-0 text-warning" data-older-years-toggle aria-expanded="false" hidden>Toon eerdere jaren ({{ older_years | min }}–{{ older_years | max }})</button>
+  </div>
+  {% endif %}
 </section>
 
 <div id="calculator" class="card bg-light mb-3 small" hidden>
@@ -193,6 +203,32 @@
   for (var k = 0; k < headings.length; k++) {
     headings[k].hidden = true;
   }
+  // Older years are hidden in both tables until one of the "Toon eerdere jaren" buttons is clicked.
+  var olderRows = document.querySelectorAll("tr[data-older-year]");
+  var olderButtons = document.querySelectorAll("[data-older-years-toggle]");
+  var showOlder = false;
+  function renderOlderYears() {
+    for (var i = 0; i < olderRows.length; i++) {
+      olderRows[i].hidden = !showOlder;
+    }
+    for (var j = 0; j < olderButtons.length; j++) {
+      var button = olderButtons[j];
+      if (!button.hasAttribute("data-show-label")) {
+        button.setAttribute("data-show-label", button.textContent);
+      }
+      button.textContent = showOlder ? "Verberg eerdere jaren" : button.getAttribute("data-show-label");
+      button.setAttribute("aria-expanded", showOlder ? "true" : "false");
+      button.hidden = false;
+    }
+  }
+  for (var m = 0; m < olderButtons.length; m++) {
+    olderButtons[m].addEventListener("click", function () {
+      showOlder = !showOlder;
+      renderOlderYears();
+    });
+  }
+  renderOlderYears();
+
   toggle.hidden = false;
   calculator.hidden = false;
   showView(viewFromHash(), false);
