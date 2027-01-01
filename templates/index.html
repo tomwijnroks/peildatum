@@ -34,24 +34,31 @@
     <p class="card-text">Bereken de waarde van een hoeveelheid bitcoin op 1 januari van een jaar.</p>
     <form class="form-inline" onsubmit="return false;">
       <label class="sr-only" for="calculator-amount">Aantal bitcoin</label>
-      <div class="input-group input-group-sm mr-2 mb-2">
+      <div class="input-group input-group-sm mr-sm-2 mb-2">
         <input type="text" inputmode="decimal" autocomplete="off" id="calculator-amount" class="form-control" value="1" size="12" aria-describedby="calculator-amount-unit">
         <div class="input-group-append">
           <span class="input-group-text" id="calculator-amount-unit">BTC</span>
         </div>
       </div>
       <label class="mr-2 mb-2" for="calculator-year">op 1 januari</label>
-      <select id="calculator-year" class="custom-select custom-select-sm mb-2">
+      <select id="calculator-year" class="custom-select custom-select-sm mr-sm-2 mb-2">
         {% for year in prices %}
         <option value="{{ year }}">{{ year }}</option>
+        {% endfor %}
+      </select>
+      <label class="mr-2 mb-2" for="calculator-exchange">bij</label>
+      <select id="calculator-exchange" class="custom-select custom-select-sm mb-2">
+        <option value="">alle omwisselplatforms</option>
+        {% for name in exchanges %}
+        <option value="{{ name }}">{{ name | capitalize }}</option>
         {% endfor %}
       </select>
     </form>
     <table class="table table-sm table-borderless mb-0" aria-live="polite">
       {% for name in exchanges %}
-      <tr>
+      <tr data-exchange="{{ name }}">
         <td class="pl-0">{{ name | capitalize }}</td>
-        <td class="text-right pr-0" style="white-space: nowrap;" data-exchange="{{ name }}">-</td>
+        <td class="text-right pr-0" style="white-space: nowrap;">-</td>
       </tr>
       {% endfor %}
     </table>
@@ -65,7 +72,8 @@
   var calculator = document.getElementById("calculator");
   var amount = document.getElementById("calculator-amount");
   var year = document.getElementById("calculator-year");
-  var cells = calculator.querySelectorAll("[data-exchange]");
+  var exchange = document.getElementById("calculator-exchange");
+  var rows = calculator.querySelectorAll("tr[data-exchange]");
   var euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
 
   // Accept both "0,1" and "0.1". With a comma, dots may only be thousands separators ("1.000,5").
@@ -84,14 +92,18 @@
     var valid = !isNaN(btc);
     amount.classList.toggle("is-invalid", amount.value.trim() !== "" && !valid);
     var yearPrices = prices[year.value];
-    for (var i = 0; i < cells.length; i++) {
-      var price = yearPrices[cells[i].getAttribute("data-exchange")];
-      cells[i].textContent = valid && price !== null ? euro.format(btc * price) : "-";
+    for (var i = 0; i < rows.length; i++) {
+      var name = rows[i].getAttribute("data-exchange");
+      var price = yearPrices[name];
+      // An empty exchange value means "alle omwisselplatforms": show every row.
+      rows[i].hidden = exchange.value !== "" && exchange.value !== name;
+      rows[i].cells[1].textContent = valid && price !== null ? euro.format(btc * price) : "-";
     }
   }
 
   amount.addEventListener("input", update);
   year.addEventListener("change", update);
+  exchange.addEventListener("change", update);
   calculator.hidden = false;
   update();
 })();
