@@ -47,12 +47,16 @@ Python (version in `.python-version`, virtualenv in `.venv`):
 
 - `build.py` renders `templates/index.html` (which extends `templates/base.html`) into `_site/index.html`, the only
   page. Then it copies `static/` and writes `robots.txt` and `sitemap.txt` from `SITE_URL`.
-- Columns are the exchanges, sorted by YAML file name. Rows are every year found in any file, newest first.
-- A value of `'-'` is shown as `-` with no € sign.
-- Below the table is a BTC → EUR calculator in plain JavaScript (inline in `templates/index.html`, no external
-  libraries). `build.py` embeds the prices as numbers (`calculator_prices()`), per year and exchange, as JSON. The
-  calculator is hidden until its script runs, so it doesn't show without JavaScript.
-- Production runs on a separate server and is deployed by hand. Nothing builds the site automatically.
+- The page has two views, switched by a toggle at the top: the **median** across exchanges per year (the default, with
+  the number of exchanges it is based on) and the **per-exchange** table (`#per-omwisselplatform` in the URL). The
+  median is computed in `build.py` (`yearly_prices()`) with `Decimal` and rounded half-up to cents, so the calculator
+  multiplies by exactly the price shown in the table.
+- Per-exchange table: columns are the exchanges, sorted by YAML file name. Rows are every year found in any file,
+  newest first. A value of `'-'` is shown as `-` with no € sign.
+- Below the tables is a BTC → EUR calculator. It follows the current view (in the per-exchange view it also has an
+  exchange select). The toggle and calculator are plain inline JavaScript with no external libraries, and the prices
+  are embedded as JSON (`calculator_json()`). Without JavaScript both tables are shown and the toggle and calculator
+  stay hidden.
 
 ## Yearly update convention
 

@@ -2,8 +2,10 @@
 
 example: python build.py
 """
+from decimal import Decimal, ROUND_HALF_UP
 from pathlib import Path
 import shutil
+import statistics
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -26,27 +28,54 @@ def load_exchanges():
 
 
 def parse_price(value):
-  """Turn a stored Dutch-formatted price ('47.085,00') into a number, or None for '-'."""
+  """Turn a stored Dutch-formatted price ('47.085,00') into a Decimal, or None for '-'."""
   if value == "-":
     return None
-  return float(value.replace(".", "").replace(",", "."))
+  return Decimal(value.replace(".", "").replace(",", "."))
 
 
-def calculator_prices(exchanges, years):
-  """Return {year: {exchange: price or None}} for the years that have at least one known price, newest first."""
+def format_price(value):
+  """Format a Decimal Dutch style, like the stored prices: 47085 -> '47.085,00'."""
+  return "{:_.2f}".format(value).replace(".", ",").replace("_", ".")
+
+
+def yearly_prices(exchanges, years):
+  """Return per year that has at least one known price, newest first:
+  {year: {"exchanges": {exchange: price or None}, "median": price, "count": number of known prices}}.
+
+  The median is rounded to cents, so the calculator uses exactly the price shown in the table.
+  """
   prices = {}
   for year in years:
     year_prices = {name: parse_price(data.get(year, "-")) for name, data in exchanges.items()}
-    if any(price is not None for price in year_prices.values()):
-      prices[year] = year_prices
+    known = [price for price in year_prices.values() if price is not None]
+    if known:
+      prices[year] = {
+        "exchanges": year_prices,
+        "median": statistics.median(known).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
+        "count": len(known),
+      }
   return prices
+
+
+def calculator_json(prices):
+  """The prices as plain numbers for the calculator script: {year: {"median": x, "count": n, "exchanges": {name: x or None}}}."""
+  to_number = lambda price: None if price is None else float(price)
+  return {
+    year: {
+      "median": to_number(data["median"]),
+      "count": data["count"],
+      "exchanges": {name: to_number(price) for name, price in data["exchanges"].items()},
+    }
+    for year, data in prices.items()
+  }
 
 
 def main():
   exchanges = load_exchanges()
   # Rows: every year that appears in any exchange file, newest first.
   years = sorted({year for data in exchanges.values() for year in data}, reverse=True)
-  prices = calculator_prices(exchanges, years)
+  prices = yearly_prices(exchanges, years)
 
   env = Environment(
     loader=FileSystemLoader(ROOT / "templates"),
@@ -62,7 +91,14 @@ def main():
     shutil.rmtree(OUTPUT_DIR)
   shutil.copytree(STATIC_DIR, OUTPUT_DIR)
 
-  html = template.render(title=TITLE, exchanges=exchanges, years=years, prices=prices)
+  html = template.render(
+    title=TITLE,
+    exchanges=exchanges,
+    years=years,
+    prices=prices,
+    calculator_prices=calculator_json(prices),
+    format_price=format_price,
+  )
   (OUTPUT_DIR / "index.html").write_text(html)
 
   (OUTPUT_DIR / "robots.txt").write_text(f"Sitemap: {SITE_URL}/sitemap.txt\n")

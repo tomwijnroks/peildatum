@@ -1,33 +1,67 @@
 {% extends "base.html" %}
 
 {% block content %}
-<p class="text-justify small">In de onderstaande tabel is per omwisselplatform de waarde van <span style="text-decoration: underline dotted; cursor: help;" title="100.000.000 satoshis">één bitcoin</span> vastgesteld op 1 januari van elk jaar. Voor het vaststellen van de waarde is <span style="text-decoration: underline dotted; cursor: help;" title="BTC/EUR">koersinformatie</span> gebruikt van 1 januari om 00:00 uur (CET).</p>
+<p class="text-justify small">Op deze pagina staat de waarde van <span style="text-decoration: underline dotted; cursor: help;" title="100.000.000 satoshis">één bitcoin</span> op 1 januari van elk jaar. Voor het vaststellen van de waarde is <span style="text-decoration: underline dotted; cursor: help;" title="BTC/EUR">koersinformatie</span> gebruikt van 1 januari om 00:00 uur (CET).</p>
 
-<div class="table-responsive">
-  <table class="table table-bordered table-sm small">
-    <thead class="thead-light">
-    <tr>
-      <th></th>
-      {% for name in exchanges %}
-      <th class="text-center">{{ name | capitalize }}</th>
-      {% endfor %}
-    </tr>
-    </thead>
-    {% for year in years %}
-    <tr>
-      <td class="text-center font-weight-bold">{{ year }}</td>
-      {% for name, data in exchanges.items() %}
-      {% set value = data.get(year, "-") %}
-      <td class="text-right" style="white-space: nowrap;">
-        {% if value != "-" %}&euro; {% endif %}{{ value }}
-      </td>
-      {% endfor %}
-    </tr>
-    {% endfor %}
-  </table>
+{# The toggle, the calculator and hiding one of the two views need JavaScript. Without it both tables are shown. #}
+<div id="view-toggle" class="btn-group btn-group-sm mb-3" role="group" aria-label="Weergave" hidden>
+  <button type="button" class="btn btn-outline-secondary" data-view="median">Middelste koers</button>
+  <button type="button" class="btn btn-outline-secondary" data-view="exchanges">Per omwisselplatform</button>
 </div>
 
-{# Shown by the script below, so visitors without JavaScript don't get a calculator that does nothing. #}
+<section id="middelste-koers" data-view="median">
+  <h6 class="view-heading">Middelste koers</h6>
+  <p class="text-justify small">De middelste koers is de mediaan van de koersen van de omwisselplatforms: de middelste waarde, of bij een even aantal het gemiddelde van de twee middelste waarden. Eén afwijkende koers heeft daardoor weinig invloed. De koers van een specifiek omwisselplatform staat bij <a class="text-warning" href="#per-omwisselplatform">per omwisselplatform</a>.</p>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm small">
+      <thead class="thead-light">
+      <tr>
+        <th></th>
+        <th class="text-center">Middelste koers</th>
+        <th class="text-center">Aantal omwisselplatforms</th>
+      </tr>
+      </thead>
+      {% for year, data in prices.items() %}
+      <tr>
+        <td class="text-center font-weight-bold">{{ year }}</td>
+        <td class="text-right" style="white-space: nowrap;">&euro; {{ format_price(data.median) }}</td>
+        <td class="text-center">{{ data.count }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
+<section id="per-omwisselplatform" data-view="exchanges">
+  <h6 class="view-heading">Per omwisselplatform</h6>
+  <p class="text-justify small">In de onderstaande tabel is per omwisselplatform de waarde vastgesteld.</p>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm small">
+      <thead class="thead-light">
+      <tr>
+        <th></th>
+        {% for name in exchanges %}
+        <th class="text-center">{{ name | capitalize }}</th>
+        {% endfor %}
+      </tr>
+      </thead>
+      {% for year in years %}
+      <tr>
+        <td class="text-center font-weight-bold">{{ year }}</td>
+        {% for name, data in exchanges.items() %}
+        {% set value = data.get(year, "-") %}
+        <td class="text-right" style="white-space: nowrap;">
+          {% if value != "-" %}&euro; {% endif %}{{ value }}
+        </td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+
 <div id="calculator" class="card bg-light mb-3 small" hidden>
   <div class="card-body">
     <h6 class="card-title">Rekenhulp</h6>
@@ -46,8 +80,9 @@
         <option value="{{ year }}">{{ year }}</option>
         {% endfor %}
       </select>
-      <label class="mr-2 mb-2" for="calculator-exchange">bij</label>
-      <select id="calculator-exchange" class="custom-select custom-select-sm mb-2">
+      {# Only in the per-exchange view. #}
+      <label class="mr-2 mb-2" for="calculator-exchange" data-view="exchanges">bij</label>
+      <select id="calculator-exchange" class="custom-select custom-select-sm mb-2" data-view="exchanges">
         <option value="">alle omwisselplatforms</option>
         {% for name in exchanges %}
         <option value="{{ name }}">{{ name | capitalize }}</option>
@@ -55,6 +90,10 @@
       </select>
     </form>
     <table class="table table-sm table-borderless mb-0" aria-live="polite">
+      <tr data-median>
+        <td class="pl-0">Middelste koers</td>
+        <td class="text-right pr-0" style="white-space: nowrap;">-</td>
+      </tr>
       {% for name in exchanges %}
       <tr data-exchange="{{ name }}">
         <td class="pl-0">{{ name | capitalize }}</td>
@@ -67,14 +106,21 @@
 
 <script>
 (function () {
-  // {year: {exchange: price in EUR, or null when unknown}}
-  var prices = {{ prices | tojson }};
+  // {year: {median: price, count: number of exchanges, exchanges: {name: price or null}}}, prices in EUR.
+  var prices = {{ calculator_prices | tojson }};
+  var EXCHANGES_HASH = "#per-omwisselplatform";
+
+  var toggle = document.getElementById("view-toggle");
+  var buttons = toggle.querySelectorAll("button[data-view]");
+  var viewElements = document.querySelectorAll("section[data-view], #calculator [data-view]");
   var calculator = document.getElementById("calculator");
   var amount = document.getElementById("calculator-amount");
   var year = document.getElementById("calculator-year");
   var exchange = document.getElementById("calculator-exchange");
-  var rows = calculator.querySelectorAll("tr[data-exchange]");
+  var medianRow = calculator.querySelector("tr[data-median]");
+  var exchangeRows = calculator.querySelectorAll("tr[data-exchange]");
   var euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" });
+  var view = "median";
 
   // Accept both "0,1" and "0.1". With a comma, dots may only be thousands separators ("1.000,5").
   function parseAmount(text) {
@@ -87,25 +133,69 @@
     return parseFloat(text);
   }
 
+  function value(btc, price) {
+    return !isNaN(btc) && price !== null ? euro.format(btc * price) : "-";
+  }
+
   function update() {
     var btc = parseAmount(amount.value);
-    var valid = !isNaN(btc);
-    amount.classList.toggle("is-invalid", amount.value.trim() !== "" && !valid);
+    amount.classList.toggle("is-invalid", amount.value.trim() !== "" && isNaN(btc));
     var yearPrices = prices[year.value];
-    for (var i = 0; i < rows.length; i++) {
-      var name = rows[i].getAttribute("data-exchange");
-      var price = yearPrices[name];
+
+    medianRow.hidden = view !== "median";
+    medianRow.cells[0].textContent = "Middelste koers van " + yearPrices.count +
+      (yearPrices.count === 1 ? " omwisselplatform" : " omwisselplatforms");
+    medianRow.cells[1].textContent = value(btc, yearPrices.median);
+
+    for (var i = 0; i < exchangeRows.length; i++) {
+      var name = exchangeRows[i].getAttribute("data-exchange");
       // An empty exchange value means "alle omwisselplatforms": show every row.
-      rows[i].hidden = exchange.value !== "" && exchange.value !== name;
-      rows[i].cells[1].textContent = valid && price !== null ? euro.format(btc * price) : "-";
+      exchangeRows[i].hidden = view !== "exchanges" || (exchange.value !== "" && exchange.value !== name);
+      exchangeRows[i].cells[1].textContent = value(btc, yearPrices.exchanges[name]);
     }
   }
 
+  // Show one of the two views ("median" or "exchanges"). The per-exchange view is linkable through the URL hash.
+  function showView(name, updateHash) {
+    view = name;
+    for (var i = 0; i < viewElements.length; i++) {
+      viewElements[i].hidden = viewElements[i].getAttribute("data-view") !== view;
+    }
+    for (var j = 0; j < buttons.length; j++) {
+      var active = buttons[j].getAttribute("data-view") === view;
+      buttons[j].classList.toggle("active", active);
+      buttons[j].setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    if (updateHash) {
+      history.replaceState(null, "", view === "exchanges" ? EXCHANGES_HASH : location.pathname + location.search);
+    }
+    update();
+  }
+
+  function viewFromHash() {
+    return location.hash === EXCHANGES_HASH ? "exchanges" : "median";
+  }
+
+  for (var i = 0; i < buttons.length; i++) {
+    buttons[i].addEventListener("click", function () {
+      showView(this.getAttribute("data-view"), true);
+    });
+  }
+  window.addEventListener("hashchange", function () {
+    showView(viewFromHash(), false);
+  });
   amount.addEventListener("input", update);
   year.addEventListener("change", update);
   exchange.addEventListener("change", update);
+
+  // The toggle buttons take over from the headings above each table.
+  var headings = document.querySelectorAll(".view-heading");
+  for (var k = 0; k < headings.length; k++) {
+    headings[k].hidden = true;
+  }
+  toggle.hidden = false;
   calculator.hidden = false;
-  update();
+  showView(viewFromHash(), false);
 })();
 </script>
 
