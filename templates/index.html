@@ -4,6 +4,9 @@
 <p class="text-justify small">Op deze pagina staat de waarde van <span style="text-decoration: underline dotted; cursor: help;" title="100.000.000 satoshis">één bitcoin</span> op 1 januari van elk jaar. Voor het vaststellen van de waarde is <span style="text-decoration: underline dotted; cursor: help;" title="BTC/EUR">koersinformatie</span> gebruikt van 1 januari om 00:00 uur (CET).</p>
 
 {# The toggle, the calculator and hiding one of the two views need JavaScript. Without it both tables are shown. #}
+{# Older years start hidden (see the "Toon eerdere jaren" buttons). Without JavaScript there is no button, so show them. #}
+<noscript><style>tr[data-older-year][hidden] { display: table-row !important; }</style></noscript>
+
 <div id="view-toggle" class="btn-group btn-group-sm mb-3" role="group" aria-label="Weergave" hidden>
   <button type="button" class="btn btn-outline-secondary" data-view="median">Middelste koers</button>
   <button type="button" class="btn btn-outline-secondary" data-view="exchanges">Per omwisselplatform</button>
@@ -26,7 +29,7 @@
       </tr>
       </thead>
       {% for year, data in prices.items() %}
-      <tr{% if year < first_visible_year %} data-older-year{% endif %}>
+      <tr{% if year < first_visible_year %} data-older-year hidden{% endif %}>
         <td class="text-center font-weight-bold px-3">{{ year }}</td>
         <td class="text-right px-3" style="white-space: nowrap;">&euro; {{ format_price(data.median) }}</td>
       </tr>
@@ -55,7 +58,7 @@
       </tr>
       </thead>
       {% for year in years %}
-      <tr{% if year < first_visible_year %} data-older-year{% endif %}>
+      <tr{% if year < first_visible_year %} data-older-year hidden{% endif %}>
         <td class="text-center font-weight-bold">{{ year }}</td>
         {% for name, data in exchanges.items() %}
         {% set value = data.get(year, "-") %}
