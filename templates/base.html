@@ -23,14 +23,14 @@
   <link rel="stylesheet" href="css/bootstrap.5.3.9.min.css">
   <style>
     /* The site's own colours, for light and dark. */
-    :root, [data-bs-theme="light"] { --site-intro: #495057; --site-link: #9a6700; --site-link-hover: #6e4a00; --site-ok: #198754; }
-    [data-bs-theme="dark"] { --site-intro: #adb5bd; --site-link: #ffc107; --site-link-hover: #ffda6a; --site-ok: #75b798; }
-    /* Links: dark amber on light (contrast 4.9:1), Bootstrap's yellow on dark. */
-    a.text-warning { color: var(--site-link) !important; }
-    a.text-warning:hover, a.text-warning:focus { color: var(--site-link-hover) !important; }
+    :root, [data-bs-theme="light"] { --site-intro: #495057; --site-ok: #198754; }
+    [data-bs-theme="dark"] { --site-intro: #adb5bd; --site-ok: #75b798; }
     /* Fine print: set apart from the content by space and a thin line. */
     .site-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--bs-border-color); font-size: .75rem; }
     .site-footer p:last-child { margin-bottom: 0; }
+    /* Links in the fine print: the same grey as the text, marked by Bootstrap's underline. */
+    .site-footer a { color: inherit; }
+    .site-footer a:hover, .site-footer a:focus { color: var(--bs-body-color); }
   </style>
 </head>
 
@@ -51,7 +51,7 @@
 
       <footer class="site-footer text-muted mb-5">
         {% block footer %}{% endblock %}
-        <p class="mb-2">Deze website is uitsluitend bedoeld als informatiebron. Er kunnen geen rechten aan de informatie op deze website worden ontleend. De broncode is open source en te vinden op <a class="text-warning" href="https://github.com/tomwijnroks/peildatum">GitHub</a>.</p>
+        <p class="mb-2">Deze website is uitsluitend bedoeld als informatiebron. Er kunnen geen rechten aan de informatie op deze website worden ontleend. De broncode is open source en te vinden op <a href="https://github.com/tomwijnroks/peildatum">GitHub</a>.</p>
       </footer>
 
     </div>
