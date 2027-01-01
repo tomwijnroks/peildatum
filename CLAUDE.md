@@ -56,7 +56,8 @@ Python (version in `.python-version`, virtualenv in `.venv`):
 - Both tables show the newest year plus the `VISIBLE_PAST_YEARS` (`build.py`, 5) years before it, the period the
   Belastingdienst cares about. Older years start hidden (in the HTML, with a `<noscript>` fallback) behind one shared
   "Toon eerdere jaren" toggle. The cutoff moves along when a new year is collected. The calculator's year select
-  always lists every year.
+  always lists every year, and starts at the previous tax year (the visitor's current year minus one, from the
+  browser's date), falling back to the newest year if that one is missing.
 - Below the tables is a BTC → EUR calculator. It follows the current view (in the per-exchange view it also has an
   exchange select). The toggle and calculator are plain inline JavaScript with no external libraries, and the prices
   are embedded as JSON (`calculator_json()`). Without JavaScript both tables are shown and the toggle and calculator

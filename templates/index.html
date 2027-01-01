@@ -232,6 +232,13 @@
   }
   renderOlderYears();
 
+  // Start at the previous tax year: the tax return for year Y is filed in Y+1 with the price of 1 January Y.
+  // Keep the first option (the newest year) if that year is not in the list.
+  var taxYear = String(new Date().getFullYear() - 1);
+  if (year.querySelector('option[value="' + taxYear + '"]')) {
+    year.value = taxYear;
+  }
+
   toggle.hidden = false;
   calculator.hidden = false;
   showView(viewFromHash(), false);
