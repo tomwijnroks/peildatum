@@ -13,7 +13,7 @@
   <h6 class="view-heading">Middelste koers</h6>
   <details class="small mb-3">
     <summary class="text-muted" style="cursor: pointer;">Wat is de middelste koers?</summary>
-    <p class="text-justify mt-2 mb-0">De middelste koers is de mediaan van de koersen van de omwisselplatforms: de middelste waarde, of bij een even aantal het gemiddelde van de twee middelste waarden. Eén afwijkende koers heeft daardoor weinig invloed. De koers van een specifiek omwisselplatform staat bij <a class="text-warning" href="#per-omwisselplatform">per omwisselplatform</a>.</p>
+    <p class="text-justify mt-2 mb-0">De middelste koers is de mediaan van de koersen die bij <a class="text-warning" href="#per-omwisselplatform">per omwisselplatform</a> staan: de middelste waarde, of bij een even aantal het gemiddelde van de twee middelste waarden. Eén afwijkende koers heeft daardoor weinig invloed. Voor de eerdere jaren zijn van minder omwisselplatforms koersen bekend.</p>
   </details>
 
   <div class="table-responsive">
@@ -22,14 +22,12 @@
       <tr>
         <th></th>
         <th class="text-center">Middelste koers</th>
-        <th class="text-center">Aantal omwisselplatforms</th>
       </tr>
       </thead>
       {% for year, data in prices.items() %}
       <tr>
         <td class="text-center font-weight-bold">{{ year }}</td>
         <td class="text-right" style="white-space: nowrap;">&euro; {{ format_price(data.median) }}</td>
-        <td class="text-center">{{ data.count }}</td>
       </tr>
       {% endfor %}
     </table>

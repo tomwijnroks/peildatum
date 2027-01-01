@@ -47,10 +47,10 @@ Python (version in `.python-version`, virtualenv in `.venv`):
 
 - `build.py` renders `templates/index.html` (which extends `templates/base.html`) into `_site/index.html`, the only
   page. Then it copies `static/` and writes `robots.txt` and `sitemap.txt` from `SITE_URL`.
-- The page has two views, switched by a toggle at the top: the **median** across exchanges per year (the default, with
-  the number of exchanges it is based on) and the **per-exchange** table (`#per-omwisselplatform` in the URL). The
-  median is computed in `build.py` (`yearly_prices()`) with `Decimal` and rounded half-up to cents, so the calculator
-  multiplies by exactly the price shown in the table.
+- The page has two views, switched by a toggle at the top: the **median** across exchanges per year (the default)
+  and the **per-exchange** table (`#per-omwisselplatform` in the URL). The median is computed in `build.py`
+  (`yearly_prices()`) with `Decimal` and rounded half-up to cents, so the calculator multiplies by exactly the price
+  shown in the table.
 - Per-exchange table: columns are the exchanges, sorted by YAML file name. Rows are every year found in any file,
   newest first. A value of `'-'` is shown as `-` with no € sign.
 - Below the tables is a BTC → EUR calculator. It follows the current view (in the per-exchange view it also has an
