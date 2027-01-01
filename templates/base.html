@@ -4,11 +4,19 @@
   <title>{{ title }}</title>
   <meta name="description" content="{{ title }}">
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="keywords" content="aangifte,belasting,belastingaangifte,belastingdienst,binance,bitcoin,bitstamp,bitvavo,btc,coinbase,cryptovaluta,eur,euro,jaar,januari,koers,kraken,omwisselplatform,peildatum,prijs,waarde">
 
   <link rel='icon' href='favicon.ico' type='image/x-icon'>
   <link rel="stylesheet" href="css/bootstrap.4.6.2.min.css">
+  <style>
+    /* Links: a dark amber instead of Bootstrap's yellow, readable on white (contrast 4.9:1). */
+    a.text-warning { color: #9a6700 !important; }
+    a.text-warning:hover, a.text-warning:focus { color: #6e4a00 !important; }
+    /* Fine print: set apart from the content by space and a thin line. */
+    .site-footer { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #dee2e6; font-size: .75rem; }
+    .site-footer p:last-child { margin-bottom: 0; }
+  </style>
 </head>
 
 <body>
@@ -19,7 +27,10 @@
 
       {% block content %}{% endblock %}
 
-      <p class="text-justify text-muted small"><small>Deze website is uitsluitend bedoeld als informatiebron. Er kunnen geen rechten aan de informatie op deze website worden ontleend. De broncode is open source en te vinden op <a class="text-warning" href="https://github.com/tomwijnroks/peildatum">GitHub</a>.</small></p>
+      <footer class="site-footer text-muted mb-5">
+        {% block footer %}{% endblock %}
+        <p class="mb-2">Deze website is uitsluitend bedoeld als informatiebron. Er kunnen geen rechten aan de informatie op deze website worden ontleend. De broncode is open source en te vinden op <a class="text-warning" href="https://github.com/tomwijnroks/peildatum">GitHub</a>.</p>
+      </footer>
 
     </div>
   </div>

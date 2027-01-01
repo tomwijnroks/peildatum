@@ -12,9 +12,6 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 SITE_URL = "https://peildatum.nl"
 TITLE = "Bitcoin waarde op 1 januari"
-# The tables show the newest year plus this many years before it (the period relevant for the Belastingdienst).
-# Older years are hidden behind a "Toon eerdere jaren" button (and shown without JavaScript).
-VISIBLE_PAST_YEARS = 5
 
 ROOT = Path(__file__).parent
 DATA_DIR = ROOT / "data"
@@ -35,11 +32,6 @@ def parse_price(value):
   if value == "-":
     return None
   return Decimal(value.replace(".", "").replace(",", "."))
-
-
-def format_price(value):
-  """Format a Decimal Dutch style, like the stored prices: 47085 -> '47.085,00'."""
-  return "{:_.2f}".format(value).replace(".", ",").replace("_", ".")
 
 
 def yearly_prices(exchanges, years):
@@ -77,7 +69,6 @@ def main():
   # Rows: every year that appears in any exchange file, newest first.
   years = sorted({year for data in exchanges.values() for year in data}, reverse=True)
   prices = yearly_prices(exchanges, years)
-  first_visible_year = years[0] - VISIBLE_PAST_YEARS
 
   env = Environment(
     loader=FileSystemLoader(ROOT / "templates"),
@@ -95,13 +86,10 @@ def main():
 
   html = template.render(
     title=TITLE,
-    first_visible_year=first_visible_year,
-    older_years=[year for year in years if year < first_visible_year],
     exchanges=exchanges,
     years=years,
     prices=prices,
     calculator_prices=calculator_json(prices),
-    format_price=format_price,
   )
   (OUTPUT_DIR / "index.html").write_text(html)
 
