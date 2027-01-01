@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>{{ page.title }}</title>
-  <meta name="description" content="{{ page.title }}">
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ title }}">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="keywords" content="aangifte,belasting,belastingaangifte,belastingdienst,binance,bitcoin,bitstamp,bitvavo,btc,coinbase,cryptovaluta,eur,euro,jaar,januari,koers,kraken,omwisselplatform,peildatum,prijs,waarde">
@@ -15,9 +15,9 @@
   <div class="container h-100 col-md-6 pt-5">
     <div class="align-items-center">
 
-      <h4>{{ page.title }}</h4>
+      <h4>{{ title }}</h4>
 
-      {{ content }}
+      {% block content %}{% endblock %}
 
       <p class="text-justify text-muted small"><small>Deze website is uitsluitend bedoeld als informatiebron. Er kunnen geen rechten aan de informatie op deze website worden ontleend. De broncode is open source en te vinden op <a class="text-warning" href="https://github.com/tomwijnroks/peildatum">GitHub</a>.</small></p>
 

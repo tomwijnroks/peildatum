@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<p class="text-justify small">In de onderstaande tabel is per omwisselplatform de waarde van <span style="text-decoration: underline dotted; cursor: help;" title="100.000.000 satoshis">één bitcoin</span> vastgesteld op 1 januari van elk jaar. Voor het vaststellen van de waarde is <span style="text-decoration: underline dotted; cursor: help;" title="BTC/EUR">koersinformatie</span> gebruikt van 1 januari om 00:00 uur (CET).</p>
+
+<div class="table-responsive">
+  <table class="table table-bordered table-sm small">
+    <thead class="thead-light">
+    <tr>
+      <th></th>
+      {% for name in exchanges %}
+      <th class="text-center">{{ name | capitalize }}</th>
+      {% endfor %}
+    </tr>
+    </thead>
+    {% for year in years %}
+    <tr>
+      <td class="text-center font-weight-bold">{{ year }}</td>
+      {% for name, data in exchanges.items() %}
+      {% set value = data.get(year, "-") %}
+      <td class="text-right" style="white-space: nowrap;">
+        {% if value != "-" %}&euro; {% endif %}{{ value }}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<p class="text-justify text-muted small">
+  <small>In de bovenstaande tabel zijn omwisselplatforms opgenomen waarvan de koersinformatie publiek beschikbaar is. Omwisselplatforms zonder publieke koersinformatie stellen doorgaans een jaarverslag beschikbaar voor hun klanten.</small>
+</p>
+{% endblock %}

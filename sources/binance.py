@@ -22,20 +22,15 @@ class Binance(Exchange):
 
     return params
 
-  def year(self, year):
+  def open(self, year):
     json_response = requests.get(
       self.api_url,
       params = self.params(year)
     ).json()
 
-    # The json response is a dict with groups per hour.
-    # Find the min and max for the whole result set by looping over all hours.
-    high = max([hour[2] for hour in json_response])
-    low = min([hour[3] for hour in json_response])
+    if not json_response:
+      return None
 
-    return {
-      'open': json_response[0][1],
-      'high': high,
-      'low': low,
-      'close': json_response[-1][4],
-    }
+    # Hourly candles for the whole day, oldest first.
+    # The open of the 00:00-01:00 candle is the price at 00:00.
+    return json_response[0][1]

@@ -6,18 +6,14 @@ class Exchange(ABC):
   timezone = "Europe/Amsterdam"
 
   def get(self, year):
+    """Return the formatted BTC/EUR price at 1 January 00:00 CET of the year, or None if unknown."""
     if year < self.start_year:
       return None
 
-    value = self.year(year)
+    value = self.open(year)
 
     if value:
-      return {
-        'open': self.format(value["open"]),
-        'close': self.format(value["close"]),
-        'high': self.format(value["high"]),
-        'low': self.format(value["low"]),
-      }
+      return self.format(value)
 
     return None
 
@@ -32,5 +28,6 @@ class Exchange(ABC):
     return int(ts_replaced.timestamp())
 
   @abstractmethod
-  def year(self, year):
-    raise NotImplementedError("Must override year")
+  def open(self, year):
+    """Return the first price at or after 1 January 00:00 CET of the year (a number), or None."""
+    raise NotImplementedError("Must override open")

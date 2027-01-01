@@ -19,20 +19,15 @@ class Bitfinex(Exchange):
 
     return params
 
-  def year(self, year):
+  def open(self, year):
     json_response = requests.get(
       self.api_url,
       params = self.params(year)
     ).json()
 
-    # The json response is a dict with groups per hour.
-    # Find the min and max for the whole result set by looping over all hours.
-    high = max([hour[3] for hour in json_response])
-    low = min([hour[4] for hour in json_response])
+    if not json_response:
+      return None
 
-    return {
-      'open': json_response[-1][1],
-      'close': json_response[0][2],
-      'high': high,
-      'low': low,
-    }
+    # Hourly candles for the whole day, newest first.
+    # The open of the 00:00-01:00 candle is the price at 00:00.
+    return json_response[-1][1]
